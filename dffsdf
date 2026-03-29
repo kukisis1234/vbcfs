@@ -2,7 +2,7 @@ from random import randint
 from pygame import *
 main_win = display.set_mode((700,500))
 display.set_caption('ping pong')
-back = transform.scale(image.load('hhh.jpg'),(700,500))
+back = transform.scale(image.load('uuu.png'),(700,500))
 
 
 clock = time.Clock()
@@ -35,13 +35,15 @@ class player(GameSprite):
             self.rect.y -= 10
         if keys_pressed[K_l] and self.rect.y < 425:
             self.rect.y += 10
-class ball(GameSprite):
-    def update(self):
-        if sprite.spritecollide(sprite1,ball,True):
+#class Ball(GameSprite):
 
 
-sprite1 = player("35vge6b4fwc3zswnsf3e7azdwohequhf.jpg", 30, 50, 5,80,80)
-sprite2 = player("35vge6b4fwc3zswnsf3e7azdwohequhf.jpg", 570, 50, 5,80,80)
+
+finish = False
+
+sprite1 = player("ppp.jpg", 30, 50, 5,80,80)
+sprite2 = player("ppp.jpg", 570, 50, 5,80,80)
+ball = GameSprite('i.png ',350,250,10,30,30)
 game = True
 speed_x = 3 
 speed_y = 3 
@@ -50,14 +52,37 @@ while game:
     for e in event.get():
         if e.type == QUIT:
            game = False 
-    sprite1.update()    
-    sprite1.reset()
-    sprite2.update2()    
-    sprite2.reset()
-    display.update()
-    clock.tick(FPS)
-
-
+    if finish != True:
+        ball.rect.x += speed_x
+        ball.rect.y += speed_y
+        if ball.rect.y > 500 or ball.rect.y < 0 :
+            speed_y *= -1
+          
+        if sprite.collide_rect(sprite1,ball) or sprite.collide_rect(sprite2,ball,):
+            speed_x *= -1
+        if ball.rect.x > 650 :
+            finish = True
+            text4 = font2.render(' left win',1,(0,225,0))
+            main_win.blit(text4,(300,200))
+        if ball.rect.x < 0  :
+            finish = True
+            text4 = font2.render(' right win',1,(0,225,0))
+            main_win.blit(text4,(300,200))
+        ball.reset()
+        sprite1.update()    
+        sprite1.reset()
+        sprite2.update2()    
+        sprite2.reset()
+        display.update()
+        clock.tick(FPS)
+    else:
+        finish = False
+        
+        ball.kill()
+        
+        time.delay(3000)
+        ball = GameSprite('i.png ',350,250,10,30,30)
+        
 # from random import randint 
 # from pygame import *
 # main_win = display.set_mode((700,500))
