@@ -1,10 +1,11 @@
-from random import randint 
+from random import *
 from pygame import *
 main_win = display.set_mode((700,500))
 display.set_caption('ping pong')
-back = transform.scale(image.load('uuu.png'),(700,500))
+back = transform.scale(image.load('ii.png'),(700,500))
 
-
+score1 = 0 
+score2 = 0
 clock = time.Clock()
 FPS = 60
 font.init()
@@ -25,13 +26,13 @@ class GameSprite(sprite.Sprite):
 class player(GameSprite):
     def update(self):
         keys_pressed = key.get_pressed()
-        if keys_pressed[K_a] and self.rect.y > 0:
+        if keys_pressed[K_w] and self.rect.y > 0:
             self.rect.y -= 10
-        if keys_pressed[K_d] and self.rect.y < 425:
+        if keys_pressed[K_s] and self.rect.y < 425:
             self.rect.y += 10
     def update2(self):
         keys_pressed = key.get_pressed()
-        if keys_pressed[K_j] and self.rect.y > 0:
+        if keys_pressed[K_o] and self.rect.y > 0:
             self.rect.y -= 10
         if keys_pressed[K_l] and self.rect.y < 425:
             self.rect.y += 10
@@ -40,10 +41,14 @@ class player(GameSprite):
 
 
 finish = False
-
+#fire_sound = mixer.Sound('io.ogg')
 sprite1 = player("ppp.jpg", 30, 50, 5,80,80)
 sprite2 = player("ppp.jpg", 570, 50, 5,80,80)
-ball = GameSprite('i.png ',350,250,10,30,30)
+ball = GameSprite('i.jpg ',350,250,10,30,30)
+star = GameSprite('star.png ',30,randint(100,200),0,40,40)
+star2 = GameSprite('star.png ',570,randint(100,200),0,40,40)
+stars = sprite.Group()
+#stars.add(star)
 game = True
 speed_x = 3 
 speed_y = 3 
@@ -58,17 +63,35 @@ while game:
         if ball.rect.y > 500 or ball.rect.y < 0 :
             speed_y *= -1
           
-        if sprite.collide_rect(sprite1,ball) or sprite.collide_rect(sprite2,ball,):
+        if sprite.collide_rect(sprite1,ball) or sprite.collide_rect(sprite2,ball):
+            #fire_sound.play()
             speed_x *= -1
+            #star = GameSprite('star.png ',randint(100,200),randint(100,200),0,10,30)
+            stars.add(star)
+            #star.reset()
+
+            speed_x *= uniform(0.8, 1.5)
+            speed_y *= uniform(0.8, 1.5)
+            if sprite.spritecollide(ball,stars,True):
+                speed_x *= 1.2
+                speed_y *= 1.2
+            
         if ball.rect.x > 650 :
             finish = True
+            score1 += 1 
             text4 = font2.render(' left win',1,(0,225,0))
             main_win.blit(text4,(300,200))
+            text6 = font2.render(str(score1) +' - '+ str(score2),1,(0,225,0))
+            main_win.blit(text6,(320,250))
         if ball.rect.x < 0  :
             finish = True
+            score2 += 1 
             text4 = font2.render(' right win',1,(0,225,0))
             main_win.blit(text4,(300,200))
+            text6 = font2.render(str(score1) +' - '+ str(score2),1,(0,225,0))
+            main_win.blit(text6,(320,250))
         ball.reset()
+        star.reset()
         sprite1.update()    
         sprite1.reset()
         sprite2.update2()    
@@ -79,135 +102,9 @@ while game:
         finish = False
         
         ball.kill()
-        
+        speed_x = 3
+        speed_y = 3
         time.delay(3000)
-        ball = GameSprite('i.png ',350,250,10,30,30)
-        
-# from random import randint 
-# from pygame import *
-# main_win = display.set_mode((700,500))
-# display.set_caption('Шутер')
-# back = transform.scale(image.load('galaxy.jpg'),(700,500))
-# mixer.init()
-# mixer.music.load('space.ogg')
-# mixer.music.play()
-# clock = time.Clock()
-# FPS = 60
-# font.init()
-# font2 = font.SysFont('Arial',36)
-
-# class GameSprite(sprite.Sprite):
-#     def __init__(self, player_image, player_x, player_y, player_speed,height,width):
-#         super().__init__()
-#         self.image = transform.scale(image.load(player_image), (height, width))
-#         self.speed = player_speed
-#         self.rect = self.image.get_rect()
-#         self.rect.x = player_x
-#         self.rect.y = player_y
-#     def reset(self):
-#         main_win.blit(self.image, (self.rect.x, self.rect.y))
-# class player(GameSprite):
-#     def update(self):
-#         keys_pressed = key.get_pressed()
-#         if keys_pressed[K_a] and self.rect.x > 0:
-#             self.rect.x -= 10
-#         if keys_pressed[K_d] and self.rect.x < 627:
-#             self.rect.x += 10
-#     def fire(self):
-#         bullet = Bullet('bullet.png',self.rect.centerx,self.rect.top,-15,20,10)
-#         bullets.add(bullet)
-# class Enemy(GameSprite):
-#     def update(self):
-#         global lost 
-#         self.rect.y += self.speed
-#         if self.rect.y > 475 :
-#             self.rect.y = 0 
-#             self.rect.x = randint(50,650)
-#             lost += 1
-
-# class Bullet(GameSprite):
-#     def update(self):
-#         self.rect.y +=self.speed
-#         if self.rect.y < 0:
-#             self.kill()
-
-
-# monsters = sprite.Group()
-# for i in range(1,6):
-#     monster  = Enemy("ufo.png", randint(50,650), 0,randint(2,3),80,50)
-#     monsters.add(monster)  
-
-# sprite1 = player("rocket.png", 50, 400, 5,80,80)  
-# bullets = sprite.Group()
-# #sprite1 = 
-# lost = 0 
-# score = 0 
-# game = True
-# finish =False
-# fire_sound = mixer.Sound('fire.ogg')
-# life = 3
-# while game:
-#     #main_win.blit(back,(0,0))
-#     for e in event.get():
-#         if e.type == QUIT:
-#            game = False 
-#         elif e.type == KEYDOWN:
-#             if e.key == K_SPACE:
-#                 fire_sound.play()
-#                 sprite1.fire()
-
-#     if finish != True:
-#         main_win.blit(back,(0,0))
-#         sprites_list = sprite.groupcollide(monsters,bullets,True,True)
-#         for sprte in sprites_list: 
-#             score += 1
-#             monster  = Enemy("ufo.png", randint(50,650), 0,randint(2,3),80,50)
-#             monsters.add(monster) 
-#         if sprite.spritecollide(sprite1,monsters,True):
-#             life -= 1 
-#         if score >15 :
-#             finish = True
-#             text4 = font2.render(' YOU WIN',1,(0,225,0))
-#             main_win.blit(text4,(300,200))
-#         # for monster in monsters :
-#         #     if monster.rect.y == 310:
-                
-#         if life == 3:
-#             life_color = (0,150,0)
-#         if life == 2:
-#             life_color = (150,150,0)
-#         if life == 1:
-#             life_color = (150,0,0)
-#         if life < 1 or lost > 10:
-#             finish = True
-#             text3 = font2.render('YOU LOSE',100,(225,0,0))
-#             main_win.blit(text3,(300,200))
-#         text5 = font2.render(str(life),1,life_color)
+        ball = GameSprite('i.jpg ',350,250,10,30,30)
+#text5 = font2.render(str(life),1,life_color)
 #         main_win.blit(text5,(500,20))
-#         text = font2.render('Счет:' + str(score),1,(225,225,225))
-#         main_win.blit(text,(10,20))
-#         text1= font2.render('Пропущено:' + str(lost),1,(225,225,225))
-#         main_win.blit(text1,(10,50))
-#         sprite1.update()    
-#         sprite1.reset()
-#         bullets.update()
-#         monsters.update()
-#         bullets.draw(main_win)
-#         monsters.draw(main_win)
-
-        
-#     else :
-#         finish = False
-#         score = 0
-#         lost = 0
-#         life = 3
-#         for bullet in bullets:
-#             bullet.kill()
-#         for monster in monsters:
-#             monster.kill()
-#         time.delay(3000)
-#         for i in range (1,6):
-#             monster  = Enemy("ufo.png", randint(50,650), 0,randint(2,3),80,50)
-#             monsters.add(monster)  
-#     display.update()
-#     clock.tick(FPS)
